@@ -99,6 +99,49 @@ describe('App', () => {
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
+  it('clears completed tasks and updates the list, summary and progress bar', async () => {
+    const deleted: string[] = [];
+    backend.server.events.on('request:start', ({ request }) => {
+      if (request.method === 'DELETE')
+        deleted.push(new URL(request.url).pathname.split('/').pop()!);
+    });
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('One');
+    await addTask('Two');
+    await addTask('Three');
+    expect(screen.queryByRole('button', { name: /Clear completed/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'One' }));
+    expect(await screen.findByRole('button', { name: 'Clear completed (1)' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Three' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear completed (2)' }));
+
+    await screen.findByText('1 open / 0 done');
+    expect(deleted.sort()).toEqual(['1', '3']);
+    expect(screen.queryByText('One')).not.toBeInTheDocument();
+    expect(screen.queryByText('Three')).not.toBeInTheDocument();
+    expect(screen.getByText('Two')).toBeInTheDocument();
+    expect(screen.getByText('0 of 1 done (0%)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Clear completed/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the error and refetches when clearing completed tasks fails', async () => {
+    backend.server.use(
+      http.delete('*/api/tasks/:id', () =>
+        HttpResponse.json({ errors: ['cannot delete'] }, { status: 500 }),
+      ),
+    );
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('One');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'One' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear completed (1)' }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('One')).toBeInTheDocument();
+  });
+
   it('edits a task title inline', async () => {
     render(<App />);
     await screen.findByText('No tasks');
