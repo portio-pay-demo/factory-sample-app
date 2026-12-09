@@ -1,5 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { sortTasks, summarize } from './tasks/service.js';
+import { nestTasks, summarize } from './tasks/service.js';
 import type { TaskRepository } from './tasks/types.js';
 import { parseId, validateNewTask, validateTitle } from './tasks/validation.js';
 
@@ -12,7 +12,7 @@ export function createApp(repo: TaskRepository) {
   });
 
   app.get('/api/tasks', async (_req, res) => {
-    const tasks = sortTasks(await repo.list());
+    const tasks = nestTasks(await repo.list());
     res.json({ tasks, summary: summarize(tasks) });
   });
 
@@ -21,6 +21,18 @@ export function createApp(repo: TaskRepository) {
     if (!result.ok) {
       res.status(400).json({ errors: result.errors });
       return;
+    }
+    const { parentId } = result.value;
+    if (parentId != null) {
+      const parent = await repo.get(parentId);
+      if (!parent) {
+        res.status(400).json({ errors: ['parent task not found'] });
+        return;
+      }
+      if (parent.parentId !== null) {
+        res.status(400).json({ errors: ['sub-tasks cannot have their own sub-tasks'] });
+        return;
+      }
     }
     res.status(201).json(await repo.create(result.value));
   });

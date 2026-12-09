@@ -8,17 +8,25 @@ export function createFakeBackend() {
   let nextId = 1;
 
   const listResponse = () => {
-    const done = tasks.filter((t) => t.done).length;
-    return { tasks, summary: { total: tasks.length, done, open: tasks.length - done } };
+    const top = tasks.filter((t) => t.parentId === null);
+    const done = top.filter((t) => t.done).length;
+    return {
+      tasks: top.map((t) => ({ ...t, subtasks: tasks.filter((s) => s.parentId === t.id) })),
+      summary: { total: top.length, done, open: top.length - done },
+    };
   };
 
   const server = setupServer(
     http.get('*/api/tasks', () => HttpResponse.json(listResponse())),
     http.post('*/api/tasks', async ({ request }) => {
-      const body = (await request.json()) as Pick<Task, 'title' | 'priority'>;
+      const body = (await request.json()) as Pick<Task, 'title' | 'priority'> & {
+        parentId?: number;
+      };
       const task: Task = {
         id: nextId++,
-        ...body,
+        title: body.title,
+        priority: body.priority,
+        parentId: body.parentId ?? null,
         done: false,
         createdAt: new Date().toISOString(),
       };
@@ -34,7 +42,8 @@ export function createFakeBackend() {
       return HttpResponse.json(task);
     }),
     http.delete('*/api/tasks/:id', ({ params }) => {
-      tasks = tasks.filter((t) => t.id !== Number(params.id));
+      const id = Number(params.id);
+      tasks = tasks.filter((t) => t.id !== id && t.parentId !== id);
       return new HttpResponse(null, { status: 204 });
     }),
   );

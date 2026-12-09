@@ -2,7 +2,7 @@ import type { Task } from '../types';
 
 export type Filter = 'all' | 'open' | 'done';
 
-export function filterTasks(tasks: Task[], filter: Filter, query = ''): Task[] {
+export function filterTasks<T extends Task>(tasks: T[], filter: Filter, query = ''): T[] {
   const needle = query.trim().toLowerCase();
   return tasks.filter(
     (t) =>

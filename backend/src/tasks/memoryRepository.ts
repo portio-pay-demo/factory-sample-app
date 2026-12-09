@@ -15,7 +15,9 @@ export class InMemoryTaskRepository implements TaskRepository {
   async create(input: NewTask) {
     const task: Task = {
       id: this.nextId++,
-      ...input,
+      title: input.title,
+      priority: input.priority,
+      parentId: input.parentId ?? null,
       done: false,
       createdAt: new Date().toISOString(),
     };
@@ -40,6 +42,9 @@ export class InMemoryTaskRepository implements TaskRepository {
   }
 
   async remove(id: number) {
+    for (const task of this.tasks.values()) {
+      if (task.parentId === id) this.tasks.delete(task.id);
+    }
     return this.tasks.delete(id);
   }
 }

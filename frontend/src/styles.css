@@ -52,6 +52,18 @@ h1 {
   font-size: 28px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.greeting {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .theme-toggle {
   cursor: pointer;
 }
@@ -151,6 +163,12 @@ button[type='submit']:disabled {
   color: var(--bg);
 }
 
+.search-box {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
 .task-list {
   list-style: none;
   margin: 0;
@@ -158,11 +176,51 @@ button[type='submit']:disabled {
 }
 
 .task-list li {
+  border-bottom: 1px solid var(--border);
+}
+
+.task-row {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 4px;
-  border-bottom: 1px solid var(--border);
+}
+
+.task-list li li {
+  border-bottom: none;
+}
+
+.subtask-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0 0 0 32px;
+}
+
+.subtask-list[hidden] {
+  display: none;
+}
+
+.subtask-list .task-row {
+  padding: 6px 4px;
+}
+
+.collapse {
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.subtask-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.add-subtask {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 8px;
 }
 
 .task-list label {
@@ -174,7 +232,7 @@ button[type='submit']:disabled {
   overflow-wrap: anywhere;
 }
 
-.task-list li.done .title {
+.task-list .done .title {
   color: var(--muted);
   text-decoration: line-through;
 }
@@ -188,11 +246,10 @@ button[type='submit']:disabled {
 }
 
 .delete {
-  border: none;
   color: var(--muted);
   cursor: pointer;
-  font-size: 9px;
-  padding: 0 2px;
+  font-size: 16px;
+  padding: 2px 8px;
 }
 
 .edit {
@@ -225,4 +282,51 @@ button[type='submit']:disabled {
 
 .empty {
   color: var(--muted);
+}
+
+.empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.empty-state-heading {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.empty-state-text {
+  margin: 0;
+  color: var(--muted);
+}
+
+.app-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.link-button {
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  text-decoration: none;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
