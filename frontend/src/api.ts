@@ -23,8 +23,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   listTasks: () => request<TaskListResponse>('/api/tasks'),
-  createTask: (title: string, priority: Priority) =>
-    request<Task>('/api/tasks', { method: 'POST', body: JSON.stringify({ title, priority }) }),
+  createTask: (title: string, priority: Priority, parentId?: number) =>
+    request<Task>('/api/tasks', {
+      method: 'POST',
+      body: JSON.stringify({ title, priority, parentId }),
+    }),
   setDone: (id: number, done: boolean) =>
     request<Task>(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ done }) }),
   updateTitle: (id: number, title: string) =>

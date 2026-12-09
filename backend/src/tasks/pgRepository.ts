@@ -6,6 +6,7 @@ interface TaskRow {
   title: string;
   priority: Task['priority'];
   done: boolean;
+  parent_id: number | null;
   created_at: Date;
 }
 
@@ -14,6 +15,7 @@ const toTask = (row: TaskRow): Task => ({
   title: row.title,
   priority: row.priority,
   done: row.done,
+  parentId: row.parent_id,
   createdAt: row.created_at.toISOString(),
 });
 
@@ -30,10 +32,10 @@ export class PgTaskRepository implements TaskRepository {
     return rows[0] && toTask(rows[0]);
   }
 
-  async create({ title, priority }: NewTask) {
+  async create({ title, priority, parentId = null }: NewTask) {
     const { rows } = await this.pool.query<TaskRow>(
-      'INSERT INTO tasks (title, priority) VALUES ($1, $2) RETURNING *',
-      [title, priority],
+      'INSERT INTO tasks (title, priority, parent_id) VALUES ($1, $2, $3) RETURNING *',
+      [title, priority, parentId],
     );
     return toTask(rows[0]);
   }

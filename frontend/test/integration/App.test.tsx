@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { App } from '../../src/App';
@@ -97,6 +97,47 @@ describe('App', () => {
 
     await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
+  });
+
+  it('adds, toggles, collapses and deletes sub-tasks', async () => {
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('Ship release');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Ship release' }));
+    await userEvent.type(
+      screen.getByRole('textbox', { name: /New subtask/ }),
+      'Write notes{Enter}',
+    );
+    expect(await screen.findByText('Write notes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Ship release' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /New subtask/ }), 'Tag build{Enter}');
+    expect(await screen.findByText('Tag build')).toBeInTheDocument();
+
+    // sub-tasks are not counted in the summary
+    expect(screen.getByLabelText('summary')).toHaveTextContent('1 open / 0 done');
+    expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('0/2');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Write notes' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/2'),
+    );
+    expect(screen.getByLabelText('summary')).toHaveTextContent('1 open / 0 done');
+
+    const toggle = screen.getByRole('button', { name: 'Collapse subtasks of Ship release' });
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('Write notes')).not.toBeVisible();
+    await userEvent.click(toggle);
+    expect(screen.getByText('Write notes')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Tag build' }));
+    await waitFor(() => expect(screen.queryByText('Tag build')).not.toBeInTheDocument());
+    expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/1');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Ship release' }));
+    expect(await screen.findByText('No tasks')).toBeInTheDocument();
+    expect(screen.queryByText('Write notes')).not.toBeInTheDocument();
   });
 
   it('edits a task title inline', async () => {
