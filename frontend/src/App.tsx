@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { ClearCompletedButton } from './components/ClearCompletedButton';
 import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
 import { SearchBox } from './components/SearchBox';
@@ -67,6 +68,14 @@ export function App() {
   const rename = (task: Task, title: string) => run(() => api.updateTitle(task.id, title));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
 
+  const clearCompleted = () =>
+    run(async () => {
+      const done = data?.tasks.filter((t) => t.done) ?? [];
+      const results = await Promise.allSettled(done.map((t) => api.deleteTask(t.id)));
+      const failed = results.find((r) => r.status === 'rejected');
+      if (failed) throw failed.reason;
+    });
+
   const backToTop = () => {
     const reduceMotion =
       typeof window.matchMedia === 'function' &&
@@ -104,12 +113,19 @@ export function App() {
           <p aria-label="summary">
             {data.summary.open} open / {data.summary.done} done
           </p>
-          <div role="group" aria-label="filter">
-            {FILTERS.map(({ value, label, count }) => (
-              <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-                {label} ({count(data.summary)})
-              </button>
-            ))}
+          <div className="filter-bar">
+            <div role="group" aria-label="filter">
+              {FILTERS.map(({ value, label, count }) => (
+                <button
+                  key={value}
+                  aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}
+                >
+                  {label} ({count(data.summary)})
+                </button>
+              ))}
+            </div>
+            <ClearCompletedButton count={data.summary.done} onClear={clearCompleted} />
           </div>
           {data.tasks.length === 0 ? (
             <EmptyState />

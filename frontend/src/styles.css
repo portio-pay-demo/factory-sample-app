@@ -136,10 +136,21 @@ button[type='submit']:disabled {
   color: var(--muted);
 }
 
+.filter-bar {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 [aria-label='filter'] {
   display: flex;
   gap: 6px;
-  margin-bottom: 12px;
+}
+
+.clear-completed {
+  cursor: pointer;
+  margin-left: auto;
 }
 
 [aria-label='filter'] button {
