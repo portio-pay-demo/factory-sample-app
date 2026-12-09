@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { BackToTop } from './components/BackToTop';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
@@ -65,46 +66,53 @@ export function App() {
   const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
 
   return (
-    <main>
-      <header className="app-header">
-        <h1>{title}</h1>
-        <button
-          type="button"
-          className="theme-toggle"
-          aria-pressed={theme === 'dark'}
-          onClick={toggleTheme}
-        >
-          Dark mode
-        </button>
-      </header>
-      {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
-      {error && <p role="alert">{error}</p>}
-      <TaskForm onSubmit={create} />
-      {!data ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <p aria-label="summary">
-            {data.summary.open} open / {data.summary.done} done
-          </p>
-          <div role="group" aria-label="filter">
-            {FILTERS.map(({ value, label, count }) => (
-              <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-                {label} ({count(data.summary)})
-              </button>
-            ))}
-          </div>
-          <TaskList
-            tasks={visibleTasks}
-            onToggle={toggle}
-            onEdit={rename}
-            onDelete={remove}
-            emptyMessage={
-              data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
-            }
-          />
-        </>
-      )}
-    </main>
+    <>
+      <main>
+        <header className="app-header">
+          <h1>{title}</h1>
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            Dark mode
+          </button>
+        </header>
+        {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
+        {error && <p role="alert">{error}</p>}
+        <TaskForm onSubmit={create} />
+        {!data ? (
+          <p>Loading…</p>
+        ) : (
+          <>
+            <p aria-label="summary">
+              {data.summary.open} open / {data.summary.done} done
+            </p>
+            <div role="group" aria-label="filter">
+              {FILTERS.map(({ value, label, count }) => (
+                <button
+                  key={value}
+                  aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}
+                >
+                  {label} ({count(data.summary)})
+                </button>
+              ))}
+            </div>
+            <TaskList
+              tasks={visibleTasks}
+              onToggle={toggle}
+              onEdit={rename}
+              onDelete={remove}
+              emptyMessage={
+                data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
+              }
+            />
+          </>
+        )}
+      </main>
+      <BackToTop />
+    </>
   );
 }

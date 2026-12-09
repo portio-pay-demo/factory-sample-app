@@ -215,3 +215,20 @@ button[type='submit']:disabled {
 .empty {
   color: var(--muted);
 }
+
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.back-to-top:hover {
+  border-color: var(--accent);
+}
