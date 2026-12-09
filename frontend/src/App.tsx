@@ -89,7 +89,8 @@ export function App() {
             aria-pressed={theme === 'dark'}
             onClick={toggleTheme}
           >
-            Dark mode
+            <span aria-hidden="true">{theme === 'dark' ? '🌙' : '☀️'}</span>{' '}
+            {theme === 'dark' ? 'Dark mode' : 'Light mode'}
           </button>
         </div>
       </header>

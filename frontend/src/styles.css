@@ -66,6 +66,7 @@ h1 {
 
 .theme-toggle {
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .theme-toggle[aria-pressed='true'] {
