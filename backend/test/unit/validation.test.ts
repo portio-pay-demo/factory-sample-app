@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TITLE_LENGTH, parseId, validateNewTask } from '../../src/tasks/validation.js';
+import {
+  MAX_TITLE_LENGTH,
+  parseId,
+  validateNewTask,
+  validateTitle,
+} from '../../src/tasks/validation.js';
 
 describe('validateNewTask', () => {
   it('accepts a valid task and trims the title', () => {
@@ -30,6 +35,21 @@ describe('validateNewTask', () => {
   it('reports every error at once', () => {
     const result = validateNewTask({ title: '', priority: 'urgent' });
     expect(!result.ok && result.errors).toHaveLength(2);
+  });
+});
+
+describe('validateTitle', () => {
+  it('trims a valid title', () => {
+    expect(validateTitle('  Renamed  ')).toEqual({ ok: true, value: 'Renamed' });
+  });
+
+  it.each([undefined, null, 42, '', '   '])('rejects %p as required', (title) => {
+    expect(validateTitle(title)).toEqual({ ok: false, errors: ['title is required'] });
+  });
+
+  it('accepts the maximum length and rejects longer titles', () => {
+    expect(validateTitle('x'.repeat(MAX_TITLE_LENGTH)).ok).toBe(true);
+    expect(validateTitle('x'.repeat(MAX_TITLE_LENGTH + 1)).ok).toBe(false);
   });
 });
 

@@ -51,6 +51,17 @@ describe('tasks API against Postgres', () => {
     expect(res.body.summary).toEqual({ total: 2, done: 1, open: 1 });
   });
 
+  it('renames a task and validates the title', async () => {
+    await request(app).post('/api/tasks').send({ title: 'old', priority: 'low' });
+    const res = await request(app).patch('/api/tasks/1').send({ title: ' new ' }).expect(200);
+    expect(res.body).toMatchObject({ title: 'new', priority: 'low', done: false });
+
+    await request(app).patch('/api/tasks/1').send({ title: '  ' }).expect(400);
+    await request(app).patch('/api/tasks/999').send({ title: 'x' }).expect(404);
+    const { rows } = await pool.query('SELECT title FROM tasks');
+    expect(rows).toEqual([{ title: 'new' }]);
+  });
+
   it('toggles done and returns 404 for unknown ids', async () => {
     await request(app).post('/api/tasks').send({ title: 'toggle me' });
     const res = await request(app).patch('/api/tasks/1').send({ done: true }).expect(200);

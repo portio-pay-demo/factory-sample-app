@@ -78,6 +78,63 @@ describe('App', () => {
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
+  it('edits a task title inline', async () => {
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('Write integration tests');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Write integration tests' }));
+    await screen.findByText('0 open / 1 done');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Write integration tests' }));
+    const input = screen.getByRole('textbox', { name: /Edit title/ });
+    expect(input).toHaveFocus();
+    await userEvent.clear(input);
+    await userEvent.type(input, '  Write more tests{Enter}');
+
+    expect(await screen.findByText('Write more tests')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Edit title/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Write integration tests')).not.toBeInTheDocument();
+    // done state is unchanged
+    expect(screen.getByRole('checkbox', { name: 'Write more tests' })).toBeChecked();
+    expect(screen.getByLabelText('summary')).toHaveTextContent('0 open / 1 done');
+  });
+
+  it('discards an inline edit on Escape without sending a request', async () => {
+    let patches = 0;
+    backend.server.use(
+      http.patch('*/api/tasks/:id', () => {
+        patches++;
+        return HttpResponse.json({}, { status: 500 });
+      }),
+    );
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('Keep me');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Keep me' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /Edit title/ }), ' changed{Escape}');
+
+    expect(screen.getByText('Keep me')).toBeInTheDocument();
+    expect(patches).toBe(0);
+  });
+
+  it('shows the API error and keeps editing when the rename is rejected', async () => {
+    backend.server.use(
+      http.patch('*/api/tasks/:id', () =>
+        HttpResponse.json({ errors: ['title must be at most 200 characters'] }, { status: 400 }),
+      ),
+    );
+    render(<App />);
+    await screen.findByText('No tasks');
+    await addTask('Original');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Original' }));
+    await userEvent.type(screen.getByRole('textbox', { name: /Edit title/ }), '!{Enter}');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('title must be at most 200');
+    expect(screen.getByRole('textbox', { name: /Edit title/ })).toHaveValue('Original!');
+  });
+
   it('updates the progress bar after toggling a task', async () => {
     render(<App />);
     await screen.findByText('No tasks');
