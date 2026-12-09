@@ -46,6 +46,14 @@ export class PgTaskRepository implements TaskRepository {
     return rows[0] && toTask(rows[0]);
   }
 
+  async updateTitle(id: number, title: string) {
+    const { rows } = await this.pool.query<TaskRow>(
+      'UPDATE tasks SET title = $2 WHERE id = $1 RETURNING *',
+      [id, title],
+    );
+    return rows[0] && toTask(rows[0]);
+  }
+
   async remove(id: number) {
     const { rowCount } = await this.pool.query('DELETE FROM tasks WHERE id = $1', [id]);
     return rowCount === 1;

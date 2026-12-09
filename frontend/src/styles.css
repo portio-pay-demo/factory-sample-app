@@ -184,6 +184,34 @@ button[type='submit']:disabled {
   padding: 0 2px;
 }
 
+.edit {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 8px;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.save {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+.save:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.cancel {
+  cursor: pointer;
+}
+
 .empty {
   color: var(--muted);
 }

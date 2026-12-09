@@ -31,6 +31,14 @@ export class InMemoryTaskRepository implements TaskRepository {
     return updated;
   }
 
+  async updateTitle(id: number, title: string) {
+    const task = this.tasks.get(id);
+    if (!task) return undefined;
+    const updated = { ...task, title };
+    this.tasks.set(id, updated);
+    return updated;
+  }
+
   async remove(id: number) {
     return this.tasks.delete(id);
   }

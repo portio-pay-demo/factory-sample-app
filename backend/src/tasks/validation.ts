@@ -25,6 +25,16 @@ export function validateNewTask(body: unknown): ValidationResult<NewTask> {
   return { ok: true, value: { title: (title as string).trim(), priority: priority as Priority } };
 }
 
+export function validateTitle(title: unknown): ValidationResult<string> {
+  if (typeof title !== 'string' || title.trim().length === 0) {
+    return { ok: false, errors: ['title is required'] };
+  }
+  if (title.trim().length > MAX_TITLE_LENGTH) {
+    return { ok: false, errors: [`title must be at most ${MAX_TITLE_LENGTH} characters`] };
+  }
+  return { ok: true, value: title.trim() };
+}
+
 export function parseId(raw: string): number | undefined {
   const id = Number(raw);
   return Number.isInteger(id) && id > 0 ? id : undefined;

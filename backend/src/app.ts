@@ -1,7 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { sortTasks, summarize } from './tasks/service.js';
 import type { TaskRepository } from './tasks/types.js';
-import { parseId, validateNewTask } from './tasks/validation.js';
+import { parseId, validateNewTask, validateTitle } from './tasks/validation.js';
 
 export function createApp(repo: TaskRepository) {
   const app = express();
@@ -27,11 +27,29 @@ export function createApp(repo: TaskRepository) {
 
   app.patch('/api/tasks/:id', async (req, res) => {
     const id = parseId(req.params.id);
-    if (id === undefined || typeof req.body?.done !== 'boolean') {
-      res.status(400).json({ errors: ['a valid id and boolean "done" are required'] });
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const hasTitle = 'title' in body;
+    const hasDone = 'done' in body;
+    if (id === undefined || (!hasTitle && typeof body.done !== 'boolean')) {
+      res.status(400).json({ errors: ['a valid id and a "title" or boolean "done" are required'] });
       return;
     }
-    const task = await repo.setDone(id, req.body.done);
+    if (hasDone && typeof body.done !== 'boolean') {
+      res.status(400).json({ errors: ['"done" must be a boolean'] });
+      return;
+    }
+    let title: string | undefined;
+    if (hasTitle) {
+      const result = validateTitle(body.title);
+      if (!result.ok) {
+        res.status(400).json({ errors: result.errors });
+        return;
+      }
+      title = result.value;
+    }
+    let task = await repo.get(id);
+    if (task && title !== undefined) task = await repo.updateTitle(id, title);
+    if (task && typeof body.done === 'boolean') task = await repo.setDone(id, body.done);
     if (!task) {
       res.status(404).json({ errors: ['task not found'] });
       return;

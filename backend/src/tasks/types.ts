@@ -18,5 +18,6 @@ export interface TaskRepository {
   get(id: number): Promise<Task | undefined>;
   create(input: NewTask): Promise<Task>;
   setDone(id: number, done: boolean): Promise<Task | undefined>;
+  updateTitle(id: number, title: string): Promise<Task | undefined>;
   remove(id: number): Promise<boolean>;
 }
