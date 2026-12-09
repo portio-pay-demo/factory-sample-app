@@ -1,0 +1,246 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mock: theme toggle with sun/moon cue</title><style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #4f46e5;
+  color-scheme: light;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --accent: #6366f1;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+main {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.theme-toggle {
+  cursor: pointer;
+}
+
+.theme-toggle[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.progress {
+  margin: -8px 0 24px;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.progress-label {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+input[aria-label='Title'] {
+  flex: 1;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+button[type='submit'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+button[type='submit']:disabled {
+  cursor: default;
+}
+
+[aria-label='summary'] {
+  color: var(--muted);
+}
+
+[aria-label='filter'] {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+[aria-label='filter'] button {
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+[aria-label='filter'] button[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-list label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task-list li.done .title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delete {
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 9px;
+  padding: 0 2px;
+}
+
+.edit {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 8px;
+}
+
+.edit-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.save {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+.save:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.cancel {
+  cursor: pointer;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.theme-toggle{display:inline-flex;align-items:center;gap:8px}
+.theme-icon{display:inline-flex;width:16px;height:16px}
+.theme-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-icon .sun{display:none}
+[data-theme='dark'] .theme-icon .sun{display:block}
+[data-theme='dark'] .theme-icon .moon{display:none}
+.note{max-width:720px;margin:-24px auto 0;padding:0 8px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.note b{color:var(--accent)}
+.callout{position:absolute;right:calc(50% - 360px - 8px);top:14px;font-size:12px;background:var(--accent);color:#fff;padding:4px 10px;border-radius:6px;white-space:nowrap}
+body{position:relative}
+</style></head><body>
+<div class="callout" id="callout"></div>
+<main>
+<header class="app-header"><h1>Tasks</h1>
+<button type="button" class="theme-toggle" id="t" aria-pressed="false"><span class="theme-icon" aria-hidden="true"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>Dark mode</button></header>
+<div class="progress"><div class="progress-track"><div class="progress-fill" style="width:20%"></div></div><span class="progress-label">1 of 5 done (20%)</span></div>
+<form><input aria-label="Title" placeholder="What needs doing?"/><select aria-label="Priority"><option>Medium</option></select><button type="submit" disabled>Add</button></form>
+<p aria-label="summary">4 open / 1 done</p>
+<div role="group" aria-label="filter"><button aria-pressed="true">All (5)</button><button aria-pressed="false">Open (4)</button><button aria-pressed="false">Done (1)</button></div>
+<ul class="task-list"><li class=""><label><input type="checkbox" /> <span class="title">Fix login redirect loop</span></label><span class="badge" style="background-color:#7c3aed">High</span><button class="edit">Edit</button><button class="delete">✕</button></li><li class=""><label><input type="checkbox" /> <span class="title">Rotate staging database credentials</span></label><span class="badge" style="background-color:#7c3aed">High</span><button class="edit">Edit</button><button class="delete">✕</button></li><li class="done"><label><input type="checkbox" checked/> <span class="title">Write release notes for v2.4</span></label><span class="badge" style="background-color:#d97706">Medium</span><button class="edit">Edit</button><button class="delete">✕</button></li><li class=""><label><input type="checkbox" /> <span class="title">Review onboarding copy</span></label><span class="badge" style="background-color:#d97706">Medium</span><button class="edit">Edit</button><button class="delete">✕</button></li><li class=""><label><input type="checkbox" /> <span class="title">Clean up unused feature flags</span></label><span class="badge" style="background-color:#6b7280">Low</span><button class="edit">Edit</button><button class="delete">✕</button></li></ul>
+</main>
+<script>
+const q=new URLSearchParams(location.search).get('theme')||'light';
+const r=document.documentElement,b=document.getElementById('t'),c=document.getElementById('callout');
+function set(t){r.dataset.theme=t;b.setAttribute('aria-pressed',t==='dark');c.textContent=t==='dark'?'Dark: sun icon = switch to light':'Light: moon icon = switch to dark'}
+set(q);b.onclick=()=>set(r.dataset.theme==='dark'?'light':'dark');
+</script></body></html>
