@@ -235,7 +235,6 @@ button[type='submit']:disabled {
 }
 
 .delete {
-  border: none;
   color: var(--muted);
   cursor: pointer;
   font-size: 16px;
