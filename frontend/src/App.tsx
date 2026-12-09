@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
@@ -96,16 +97,20 @@ export function App() {
               </button>
             ))}
           </div>
-          <TaskList
-            tasks={visibleTasks}
-            onToggle={toggle}
-            onAddSubtask={addSubtask}
-            onEdit={rename}
-            onDelete={remove}
-            emptyMessage={
-              data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
-            }
-          />
+          {data.tasks.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <TaskList
+              tasks={visibleTasks}
+              onToggle={toggle}
+              onAddSubtask={addSubtask}
+              onEdit={rename}
+              onDelete={remove}
+              emptyMessage={
+                data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
+              }
+            />
+          )}
         </>
       )}
     </main>
