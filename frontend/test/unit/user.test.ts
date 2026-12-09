@@ -1,4 +1,4 @@
-import { currentUser, pageTitle } from '../../src/lib/user';
+import { currentUser, greeting, pageTitle } from '../../src/lib/user';
 
 describe('pageTitle', () => {
   it('uses the mocked current user by default', () => {
@@ -14,5 +14,21 @@ describe('pageTitle', () => {
     expect(pageTitle({ name: '' })).toBe('Tasks');
     expect(pageTitle({ name: '   ' })).toBe('Tasks');
     expect(pageTitle({} as { name: string })).toBe('Tasks');
+  });
+});
+
+describe('greeting', () => {
+  it('greets simon by default', () => {
+    expect(greeting()).toBe('Hello, simon');
+  });
+
+  it('greets the given name, trimmed', () => {
+    expect(greeting('Sam')).toBe('Hello, Sam');
+    expect(greeting('  Sam  ')).toBe('Hello, Sam');
+  });
+
+  it('renders just "Hello" for an empty or blank name', () => {
+    expect(greeting('')).toBe('Hello');
+    expect(greeting('   ')).toBe('Hello');
   });
 });

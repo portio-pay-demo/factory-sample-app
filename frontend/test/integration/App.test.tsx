@@ -40,6 +40,15 @@ describe('App', () => {
     await screen.findByText('No tasks yet');
   });
 
+  it('shows the greeting in the header before and after the list loads', async () => {
+    render(<App />);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
+    await screen.findByText('No tasks');
+    expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
+  });
+
   it('falls back to "Tasks" when the user has no name', async () => {
     const user = await import('../../src/lib/user');
     const original = user.currentUser.name;
