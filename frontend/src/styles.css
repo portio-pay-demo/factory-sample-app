@@ -108,6 +108,7 @@ form {
 
 input[aria-label='Title'] {
   flex: 1;
+  min-width: 0;
 }
 
 input,
@@ -337,4 +338,36 @@ button[type='submit']:disabled {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+  main {
+    margin: 16px 8px;
+    padding: 16px;
+  }
+
+  .app-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-bar {
+    flex-wrap: wrap;
+  }
+
+  form {
+    flex-wrap: wrap;
+  }
+
+  input[aria-label='Title'] {
+    flex-basis: 100%;
+  }
+
+  .task-row {
+    flex-wrap: wrap;
+  }
+
+  .task-list label {
+    flex: 1 1 100%;
+  }
 }
