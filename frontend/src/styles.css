@@ -152,6 +152,12 @@ button[type='submit']:disabled {
   color: var(--bg);
 }
 
+.search-box {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
 .task-list {
   list-style: none;
   margin: 0;
