@@ -44,7 +44,7 @@ describe('App', () => {
     render(<App />);
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
   });
