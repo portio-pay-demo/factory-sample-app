@@ -79,6 +79,28 @@ describe('tasks API against Postgres', () => {
     expect(rowCount).toBe(0);
   });
 
+  it('creates, nests, toggles and cascade-deletes sub-tasks', async () => {
+    await request(app).post('/api/tasks').send({ title: 'parent', priority: 'high' });
+    const child = await request(app)
+      .post('/api/tasks')
+      .send({ title: 'child', parentId: 1 })
+      .expect(201);
+    expect(child.body).toMatchObject({ id: 2, parentId: 1 });
+    await request(app).patch('/api/tasks/2').send({ done: true }).expect(200);
+
+    const list = await request(app).get('/api/tasks').expect(200);
+    expect(list.body.summary).toEqual({ total: 1, done: 0, open: 1 });
+    expect(list.body.tasks).toHaveLength(1);
+    expect(list.body.tasks[0].subtasks).toMatchObject([{ id: 2, title: 'child', done: true }]);
+
+    await request(app).post('/api/tasks').send({ title: 'x', parentId: 99 }).expect(400);
+    await request(app).post('/api/tasks').send({ title: 'x', parentId: 2 }).expect(400);
+
+    await request(app).delete('/api/tasks/1').expect(204);
+    const { rowCount } = await pool.query('SELECT 1 FROM tasks');
+    expect(rowCount).toBe(0);
+  });
+
   it('enforces the priority constraint at the database level', async () => {
     await expect(
       pool.query("INSERT INTO tasks (title, priority) VALUES ('x', 'urgent')"),

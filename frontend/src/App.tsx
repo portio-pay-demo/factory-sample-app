@@ -58,6 +58,8 @@ export function App() {
   const create = async (title: string, priority: Priority) => {
     await run(() => api.createTask(title, priority));
   };
+  const addSubtask = (parent: Task, title: string) =>
+    run(() => api.createTask(title, 'medium', parent.id));
   const toggle = (task: Task) => run(() => api.setDone(task.id, !task.done));
   const rename = (task: Task, title: string) => run(() => api.updateTitle(task.id, title));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
@@ -97,6 +99,7 @@ export function App() {
           <TaskList
             tasks={visibleTasks}
             onToggle={toggle}
+            onAddSubtask={addSubtask}
             onEdit={rename}
             onDelete={remove}
             emptyMessage={

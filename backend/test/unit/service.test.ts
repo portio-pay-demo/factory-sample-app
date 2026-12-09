@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sortTasks, summarize } from '../../src/tasks/service.js';
+import { nestTasks, sortTasks, summarize } from '../../src/tasks/service.js';
 import type { Task } from '../../src/tasks/types.js';
 
 const task = (overrides: Partial<Task>): Task => ({
@@ -7,6 +7,7 @@ const task = (overrides: Partial<Task>): Task => ({
   title: 't',
   priority: 'medium',
   done: false,
+  parentId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   ...overrides,
 });
@@ -26,6 +27,21 @@ describe('sortTasks', () => {
     const tasks = [task({ id: 2, priority: 'low' }), task({ id: 1, priority: 'high' })];
     sortTasks(tasks);
     expect(tasks.map((t) => t.id)).toEqual([2, 1]);
+  });
+});
+
+describe('nestTasks', () => {
+  it('nests sub-tasks under their parent in creation order and sorts top-level tasks', () => {
+    const tasks = [
+      task({ id: 1, priority: 'low' }),
+      task({ id: 2, priority: 'high' }),
+      task({ id: 4, parentId: 1, createdAt: '2026-01-03T00:00:00.000Z' }),
+      task({ id: 3, parentId: 1, createdAt: '2026-01-02T00:00:00.000Z', done: true }),
+    ];
+    const nested = nestTasks(tasks);
+    expect(nested.map((t) => t.id)).toEqual([2, 1]);
+    expect(nested[0].subtasks).toEqual([]);
+    expect(nested[1].subtasks.map((t) => t.id)).toEqual([3, 4]);
   });
 });
 
