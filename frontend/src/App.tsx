@@ -127,6 +127,14 @@ export function App() {
         <button type="button" className="link-button" onClick={backToTop}>
           Back to top
         </button>
+        <a
+          className="link-button"
+          href="https://docs.port.io"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Need help?
+        </a>
       </footer>
     </main>
   );
