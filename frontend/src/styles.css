@@ -5,6 +5,7 @@
   --muted: #6b7280;
   --border: #e5e7eb;
   --accent: #4f46e5;
+  color-scheme: light;
   font-family:
     'Inter',
     system-ui,
@@ -12,6 +13,16 @@
     sans-serif;
   color: var(--text);
   background: var(--bg);
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --accent: #6366f1;
+  color-scheme: dark;
 }
 
 body {
@@ -29,9 +40,26 @@ main {
   box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
 }
 
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
 h1 {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 28px;
+}
+
+.theme-toggle {
+  cursor: pointer;
+}
+
+.theme-toggle[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
 }
 
 .progress {
@@ -77,6 +105,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--card);
+  color: var(--text);
 }
 
 button[type='submit'] {
@@ -108,7 +137,7 @@ button[type='submit']:disabled {
 [aria-label='filter'] button[aria-pressed='true'] {
   background: var(--text);
   border-color: var(--text);
-  color: white;
+  color: var(--bg);
 }
 
 .task-list {

@@ -3,6 +3,7 @@ import { api } from './api';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
+import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -20,6 +21,17 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(next);
+    setTheme(next);
+  };
 
   const run = useCallback(async (action: () => Promise<unknown>) => {
     try {
@@ -43,7 +55,17 @@ export function App() {
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <header className="app-header">
+        <h1>Tasks</h1>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-pressed={theme === 'dark'}
+          onClick={toggleTheme}
+        >
+          Dark mode
+        </button>
+      </header>
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
       <TaskForm onSubmit={create} />
