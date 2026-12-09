@@ -5,7 +5,7 @@ import { TaskForm } from '../../src/components/TaskForm';
 describe('TaskForm', () => {
   it('disables submit until a title is entered', async () => {
     render(<TaskForm onSubmit={vi.fn()} />);
-    const button = screen.getByRole('button', { name: 'Add' });
+    const button = screen.getByRole('button', { name: 'Add task' });
     expect(button).toBeDisabled();
 
     await userEvent.type(screen.getByLabelText('Title'), '   ');
@@ -18,7 +18,7 @@ describe('TaskForm', () => {
 
     await userEvent.type(screen.getByLabelText('Title'), '  Deploy  ');
     await userEvent.selectOptions(screen.getByLabelText('Priority'), 'high');
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add task' }));
 
     expect(onSubmit).toHaveBeenCalledWith('Deploy', 'high');
     expect(screen.getByLabelText('Title')).toHaveValue('');
