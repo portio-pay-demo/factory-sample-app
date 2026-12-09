@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
-import { pageTitle } from './lib/user';
+import { greeting, pageTitle } from './lib/user';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -70,14 +71,17 @@ export function App() {
     <main>
       <header className="app-header">
         <h1>{title}</h1>
-        <button
-          type="button"
-          className="theme-toggle"
-          aria-pressed={theme === 'dark'}
-          onClick={toggleTheme}
-        >
-          Dark mode
-        </button>
+        <div className="header-actions">
+          <p className="greeting">{greeting()}</p>
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            Dark mode
+          </button>
+        </div>
       </header>
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
@@ -96,16 +100,20 @@ export function App() {
               </button>
             ))}
           </div>
-          <TaskList
-            tasks={visibleTasks}
-            onToggle={toggle}
-            onAddSubtask={addSubtask}
-            onEdit={rename}
-            onDelete={remove}
-            emptyMessage={
-              data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
-            }
-          />
+          {data.tasks.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <TaskList
+              tasks={visibleTasks}
+              onToggle={toggle}
+              onAddSubtask={addSubtask}
+              onEdit={rename}
+              onDelete={remove}
+              emptyMessage={
+                data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
+              }
+            />
+          )}
         </>
       )}
     </main>

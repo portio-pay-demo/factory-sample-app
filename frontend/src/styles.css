@@ -52,6 +52,18 @@ h1 {
   font-size: 28px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.greeting {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .theme-toggle {
   cursor: pointer;
 }
@@ -253,5 +265,23 @@ button[type='submit']:disabled {
 }
 
 .empty {
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.empty-state-heading {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.empty-state-text {
+  margin: 0;
   color: var(--muted);
 }
