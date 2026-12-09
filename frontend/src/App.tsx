@@ -65,6 +65,13 @@ export function App() {
   const rename = (task: Task, title: string) => run(() => api.updateTitle(task.id, title));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
 
+  const backToTop = () => {
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
   const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
 
   return (
@@ -116,6 +123,11 @@ export function App() {
           )}
         </>
       )}
+      <footer className="app-footer">
+        <button type="button" className="link-button" onClick={backToTop}>
+          Back to top
+        </button>
+      </footer>
     </main>
   );
 }

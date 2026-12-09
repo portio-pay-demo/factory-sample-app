@@ -267,6 +267,59 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('title is required');
   });
 
+  describe('back to top', () => {
+    // Not vi.unstubAllGlobals(): that would also drop the fetch stub from beforeAll.
+    const originalMatchMedia = window.matchMedia;
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    function stubScrollTo() {
+      const scrollTo = vi.fn();
+      window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+      return scrollTo;
+    }
+
+    it('shows a footer button while loading and once loaded', async () => {
+      render(<App />);
+      const footer = screen.getByRole('contentinfo');
+      expect(within(footer).getByRole('button', { name: 'Back to top' })).toHaveAttribute(
+        'type',
+        'button',
+      );
+      await screen.findByText('No tasks yet');
+      expect(within(footer).getByRole('button', { name: 'Back to top' })).toBeInTheDocument();
+    });
+
+    it('smoothly scrolls to the top when clicked', async () => {
+      const scrollTo = stubScrollTo();
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
+
+    it('works with the keyboard', async () => {
+      const scrollTo = stubScrollTo();
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      screen.getByRole('button', { name: 'Back to top' }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
+
+    it('jumps instantly when the user prefers reduced motion', async () => {
+      const scrollTo = stubScrollTo();
+      window.matchMedia = ((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+      })) as unknown as typeof window.matchMedia;
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    });
+  });
+
   describe('theme', () => {
     it('toggles dark mode and remembers the choice across reloads', async () => {
       const { unmount } = render(<App />);
