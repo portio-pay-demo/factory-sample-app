@@ -28,7 +28,7 @@ afterAll(() => {
 
 async function addTask(title: string) {
   await userEvent.type(screen.getByLabelText('Title'), title);
-  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add task' }));
   await screen.findByText(title);
 }
 
@@ -310,7 +310,7 @@ describe('App', () => {
     await screen.findByText('No tasks yet');
 
     await userEvent.type(screen.getByLabelText('Title'), 'boom');
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('title is required');
   });

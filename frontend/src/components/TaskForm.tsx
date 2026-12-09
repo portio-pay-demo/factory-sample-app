@@ -34,7 +34,7 @@ export function TaskForm({ onSubmit }: Props) {
         <option value="high">High</option>
       </select>
       <button type="submit" disabled={!title.trim()}>
-        Add
+        Add task
       </button>
     </form>
   );
