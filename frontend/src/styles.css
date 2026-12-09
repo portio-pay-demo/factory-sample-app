@@ -237,8 +237,8 @@ button[type='submit']:disabled {
 .delete {
   color: var(--muted);
   cursor: pointer;
-  font-size: 16px;
-  padding: 2px 8px;
+  font-size: 18px;
+  padding: 0 8px;
 }
 
 .edit {
