@@ -131,7 +131,6 @@ form {
 
 input[aria-label='Title'] {
   flex: 1;
-  min-width: 0;
 }
 
 input,
@@ -329,8 +328,6 @@ button[type='submit']:disabled {
 
 .app-footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
   gap: 12px;
   margin-top: 24px;
@@ -348,11 +345,6 @@ button[type='submit']:disabled {
   text-decoration: underline;
 }
 
-.footer-copyright {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .link-button:hover {
   text-decoration: none;
 }
@@ -361,36 +353,4 @@ button[type='submit']:disabled {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-@media (max-width: 520px) {
-  main {
-    margin: 16px 8px;
-    padding: 16px;
-  }
-
-  .app-header {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .filter-bar {
-    flex-wrap: wrap;
-  }
-
-  form {
-    flex-wrap: wrap;
-  }
-
-  input[aria-label='Title'] {
-    flex-basis: 100%;
-  }
-
-  .task-row {
-    flex-wrap: wrap;
-  }
-
-  .task-list label {
-    flex: 1 1 100%;
-  }
 }

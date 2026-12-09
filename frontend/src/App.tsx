@@ -181,7 +181,7 @@ export function App() {
           )}
         </>
       )}
-      <footer className="app-footer" role="contentinfo">
+      <footer className="app-footer">
         <button type="button" className="link-button" onClick={backToTop}>
           Back to top
         </button>
@@ -193,7 +193,6 @@ export function App() {
         >
           Need help?
         </a>
-        <span className="footer-copyright">© {new Date().getFullYear()} Portio Pay</span>
       </footer>
     </main>
   );
