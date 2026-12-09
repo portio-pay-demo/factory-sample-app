@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
+import { SearchBox } from './components/SearchBox';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
@@ -23,6 +24,7 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
@@ -72,7 +74,8 @@ export function App() {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 
-  const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
+  const visibleTasks = data ? filterTasks(data.tasks, filter, query) : [];
+  const searchTerm = query.trim();
 
   return (
     <main>
@@ -110,16 +113,21 @@ export function App() {
           {data.tasks.length === 0 ? (
             <EmptyState />
           ) : (
-            <TaskList
-              tasks={visibleTasks}
-              onToggle={toggle}
-              onAddSubtask={addSubtask}
-              onEdit={rename}
-              onDelete={remove}
-              emptyMessage={
-                data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
-              }
-            />
+            <>
+              <SearchBox value={query} onChange={setQuery} />
+              <TaskList
+                tasks={visibleTasks}
+                onToggle={toggle}
+                onAddSubtask={addSubtask}
+                onEdit={rename}
+                onDelete={remove}
+                emptyMessage={
+                  searchTerm
+                    ? `No tasks match "${searchTerm}"`
+                    : `No tasks match the "${filter}" filter`
+                }
+              />
+            </>
           )}
         </>
       )}

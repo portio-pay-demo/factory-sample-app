@@ -180,6 +180,54 @@ describe('App', () => {
     expect(screen.queryByText('Write notes')).not.toBeInTheDocument();
   });
 
+  describe('search', () => {
+    async function seed() {
+      render(<App />);
+      await screen.findByText('No tasks');
+      await addTask('Buy Milk');
+      await addTask('Walk the dog');
+      await addTask('Oat milk latte');
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Oat milk latte' }));
+      await screen.findByText('2 open / 1 done');
+    }
+    const box = () => screen.getByRole('searchbox', { name: 'Search tasks' });
+
+    it('filters by title ignoring case and restores the list when cleared', async () => {
+      await seed();
+      await userEvent.type(box(), 'mILK');
+      expect(screen.getByText('Buy Milk')).toBeInTheDocument();
+      expect(screen.getByText('Oat milk latte')).toBeInTheDocument();
+      expect(screen.queryByText('Walk the dog')).not.toBeInTheDocument();
+
+      await userEvent.clear(box());
+      expect(screen.getByText('Walk the dog')).toBeInTheDocument();
+      expect(screen.getByText('Buy Milk')).toBeInTheDocument();
+    });
+
+    it('narrows the active filter', async () => {
+      await seed();
+      const filters = within(screen.getByRole('group', { name: 'filter' }));
+      await userEvent.click(filters.getByRole('button', { name: 'Done (1)' }));
+      await userEvent.type(box(), 'milk');
+      expect(screen.getByText('Oat milk latte')).toBeInTheDocument();
+      expect(screen.queryByText('Buy Milk')).not.toBeInTheDocument();
+    });
+
+    it('keeps the summary and filter counts and shows a no-match message', async () => {
+      await seed();
+      await userEvent.type(box(), 'zzz');
+      expect(screen.getByText('No tasks match "zzz"')).toBeInTheDocument();
+      expect(screen.getByLabelText('summary')).toHaveTextContent('2 open / 1 done');
+      const filters = within(screen.getByRole('group', { name: 'filter' }));
+      expect(filters.getByRole('button', { name: 'All (3)' })).toBeInTheDocument();
+      expect(filters.getByRole('button', { name: 'Open (2)' })).toBeInTheDocument();
+      expect(filters.getByRole('button', { name: 'Done (1)' })).toBeInTheDocument();
+
+      await userEvent.clear(box());
+      expect(screen.queryByText(/No tasks match/)).not.toBeInTheDocument();
+    });
+  });
+
   it('edits a task title inline', async () => {
     render(<App />);
     await screen.findByText('No tasks yet');
