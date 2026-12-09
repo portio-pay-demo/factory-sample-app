@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
+import { SearchBox } from './components/SearchBox';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
-import { pageTitle } from './lib/user';
+import { greeting, pageTitle } from './lib/user';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -22,6 +24,7 @@ export function App() {
   const [data, setData] = useState<TaskListResponse>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
@@ -64,21 +67,32 @@ export function App() {
   const rename = (task: Task, title: string) => run(() => api.updateTitle(task.id, title));
   const remove = (task: Task) => run(() => api.deleteTask(task.id));
 
-  const visibleTasks = data ? filterTasks(data.tasks, filter) : [];
+  const backToTop = () => {
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const visibleTasks = data ? filterTasks(data.tasks, filter, query) : [];
+  const searchTerm = query.trim();
 
   return (
     <main>
       <header className="app-header">
         <h1>{title}</h1>
-        <button
-          type="button"
-          className="theme-toggle"
-          aria-pressed={theme === 'dark'}
-          onClick={toggleTheme}
-        >
-          <span aria-hidden="true">{theme === 'dark' ? '🌙' : '☀️'}</span>{' '}
-          {theme === 'dark' ? 'Dark mode' : 'Light mode'}
-        </button>
+        <div className="header-actions">
+          <p className="greeting">{greeting()}</p>
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '🌙' : '☀️'}</span>{' '}
+            {theme === 'dark' ? 'Dark mode' : 'Light mode'}
+          </button>
+        </div>
       </header>
       {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
       {error && <p role="alert">{error}</p>}
@@ -97,18 +111,40 @@ export function App() {
               </button>
             ))}
           </div>
-          <TaskList
-            tasks={visibleTasks}
-            onToggle={toggle}
-            onAddSubtask={addSubtask}
-            onEdit={rename}
-            onDelete={remove}
-            emptyMessage={
-              data.tasks.length > 0 ? `No tasks match the "${filter}" filter` : undefined
-            }
-          />
+          {data.tasks.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <>
+              <SearchBox value={query} onChange={setQuery} />
+              <TaskList
+                tasks={visibleTasks}
+                onToggle={toggle}
+                onAddSubtask={addSubtask}
+                onEdit={rename}
+                onDelete={remove}
+                emptyMessage={
+                  searchTerm
+                    ? `No tasks match "${searchTerm}"`
+                    : `No tasks match the "${filter}" filter`
+                }
+              />
+            </>
+          )}
         </>
       )}
+      <footer className="app-footer">
+        <button type="button" className="link-button" onClick={backToTop}>
+          Back to top
+        </button>
+        <a
+          className="link-button"
+          href="https://docs.port.io"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Need help?
+        </a>
+      </footer>
     </main>
   );
 }

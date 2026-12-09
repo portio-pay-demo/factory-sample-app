@@ -37,7 +37,16 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
     expect(document.title).toBe("Alex's Tasks");
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
+  });
+
+  it('shows the greeting in the header before and after the list loads', async () => {
+    render(<App />);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
+    await screen.findByText('No tasks yet');
+    expect(within(header).getByText('Hello, simon')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
   });
 
   it('falls back to "Tasks" when the user has no name', async () => {
@@ -48,7 +57,7 @@ describe('App', () => {
       render(<App />);
       expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument();
       expect(document.title).toBe('Tasks');
-      await screen.findByText('No tasks');
+      await screen.findByText('No tasks yet');
     } finally {
       user.currentUser.name = original;
     }
@@ -56,7 +65,7 @@ describe('App', () => {
 
   it('loads and shows an empty list', async () => {
     render(<App />);
-    expect(await screen.findByText('No tasks')).toBeInTheDocument();
+    expect(await screen.findByText('No tasks yet')).toBeInTheDocument();
     expect(screen.getByLabelText('summary')).toHaveTextContent('0 open / 0 done');
     const filters = within(screen.getByRole('group', { name: 'filter' }));
     expect(filters.getByRole('button', { name: 'All (0)' })).toBeInTheDocument();
@@ -64,9 +73,40 @@ describe('App', () => {
     expect(filters.getByRole('button', { name: 'Done (0)' })).toBeInTheDocument();
   });
 
+  describe('empty state', () => {
+    it('is not shown while loading, then appears once loaded with no tasks', async () => {
+      render(<App />);
+      expect(screen.getByText('Loading…')).toBeInTheDocument();
+      expect(screen.queryByText('No tasks yet')).not.toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'No tasks yet' })).toBeInTheDocument();
+      expect(screen.getByText(/Add your first task using the Title field/)).toBeInTheDocument();
+      expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+    });
+
+    it('disappears when a task is added and returns when the last task is deleted', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await addTask('First task');
+      expect(screen.queryByText('No tasks yet')).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Delete First task' }));
+      expect(await screen.findByText('No tasks yet')).toBeInTheDocument();
+    });
+
+    it('is not shown when a filter hides existing tasks', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await addTask('Only open task');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Done (0)' }));
+      expect(screen.getByText('No tasks match the "done" filter')).toBeInTheDocument();
+      expect(screen.queryByText('No tasks yet')).not.toBeInTheDocument();
+    });
+  });
+
   it('creates, completes, filters and deletes tasks', async () => {
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
 
     await addTask('Write integration tests');
     await addTask('Set up CI');
@@ -93,7 +133,7 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Set up CI' }));
     expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
-    expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
+    expect(screen.queryByText('No tasks yet')).not.toBeInTheDocument();
 
     await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
@@ -101,7 +141,7 @@ describe('App', () => {
 
   it('adds, toggles, collapses and deletes sub-tasks', async () => {
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     await addTask('Ship release');
 
     await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Ship release' }));
@@ -136,13 +176,61 @@ describe('App', () => {
     expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/1');
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Ship release' }));
-    expect(await screen.findByText('No tasks')).toBeInTheDocument();
+    expect(await screen.findByText('No tasks yet')).toBeInTheDocument();
     expect(screen.queryByText('Write notes')).not.toBeInTheDocument();
+  });
+
+  describe('search', () => {
+    async function seed() {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await addTask('Buy Milk');
+      await addTask('Walk the dog');
+      await addTask('Oat milk latte');
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Oat milk latte' }));
+      await screen.findByText('2 open / 1 done');
+    }
+    const box = () => screen.getByRole('searchbox', { name: 'Search tasks' });
+
+    it('filters by title ignoring case and restores the list when cleared', async () => {
+      await seed();
+      await userEvent.type(box(), 'mILK');
+      expect(screen.getByText('Buy Milk')).toBeInTheDocument();
+      expect(screen.getByText('Oat milk latte')).toBeInTheDocument();
+      expect(screen.queryByText('Walk the dog')).not.toBeInTheDocument();
+
+      await userEvent.clear(box());
+      expect(screen.getByText('Walk the dog')).toBeInTheDocument();
+      expect(screen.getByText('Buy Milk')).toBeInTheDocument();
+    });
+
+    it('narrows the active filter', async () => {
+      await seed();
+      const filters = within(screen.getByRole('group', { name: 'filter' }));
+      await userEvent.click(filters.getByRole('button', { name: 'Done (1)' }));
+      await userEvent.type(box(), 'milk');
+      expect(screen.getByText('Oat milk latte')).toBeInTheDocument();
+      expect(screen.queryByText('Buy Milk')).not.toBeInTheDocument();
+    });
+
+    it('keeps the summary and filter counts and shows a no-match message', async () => {
+      await seed();
+      await userEvent.type(box(), 'zzz');
+      expect(screen.getByText('No tasks match "zzz"')).toBeInTheDocument();
+      expect(screen.getByLabelText('summary')).toHaveTextContent('2 open / 1 done');
+      const filters = within(screen.getByRole('group', { name: 'filter' }));
+      expect(filters.getByRole('button', { name: 'All (3)' })).toBeInTheDocument();
+      expect(filters.getByRole('button', { name: 'Open (2)' })).toBeInTheDocument();
+      expect(filters.getByRole('button', { name: 'Done (1)' })).toBeInTheDocument();
+
+      await userEvent.clear(box());
+      expect(screen.queryByText(/No tasks match/)).not.toBeInTheDocument();
+    });
   });
 
   it('edits a task title inline', async () => {
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     await addTask('Write integration tests');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Write integration tests' }));
     await screen.findByText('0 open / 1 done');
@@ -170,7 +258,7 @@ describe('App', () => {
       }),
     );
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     await addTask('Keep me');
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Keep me' }));
@@ -187,7 +275,7 @@ describe('App', () => {
       ),
     );
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     await addTask('Original');
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Original' }));
@@ -199,7 +287,7 @@ describe('App', () => {
 
   it('updates the progress bar after toggling a task', async () => {
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     expect(screen.getByText('0 of 0 done (0%)')).toBeInTheDocument();
 
     await addTask('Write integration tests');
@@ -219,12 +307,87 @@ describe('App', () => {
       ),
     );
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
 
     await userEvent.type(screen.getByLabelText('Title'), 'boom');
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('title is required');
+  });
+
+  describe('back to top', () => {
+    // Not vi.unstubAllGlobals(): that would also drop the fetch stub from beforeAll.
+    const originalMatchMedia = window.matchMedia;
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    function stubScrollTo() {
+      const scrollTo = vi.fn();
+      window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+      return scrollTo;
+    }
+
+    it('shows a footer button while loading and once loaded', async () => {
+      render(<App />);
+      const footer = screen.getByRole('contentinfo');
+      expect(within(footer).getByRole('button', { name: 'Back to top' })).toHaveAttribute(
+        'type',
+        'button',
+      );
+      await screen.findByText('No tasks yet');
+      expect(within(footer).getByRole('button', { name: 'Back to top' })).toBeInTheDocument();
+    });
+
+    it('smoothly scrolls to the top when clicked', async () => {
+      const scrollTo = stubScrollTo();
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
+
+    it('works with the keyboard', async () => {
+      const scrollTo = stubScrollTo();
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      screen.getByRole('button', { name: 'Back to top' }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    });
+
+    it('jumps instantly when the user prefers reduced motion', async () => {
+      const scrollTo = stubScrollTo();
+      window.matchMedia = ((query: string) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+      })) as unknown as typeof window.matchMedia;
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    });
+  });
+
+  describe('need help link', () => {
+    it('is in the footer while loading and once loaded', async () => {
+      render(<App />);
+      const footer = screen.getByRole('contentinfo');
+      const link = within(footer).getByRole('link', { name: 'Need help?' });
+      expect(link).toHaveAttribute('href', 'https://docs.port.io');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.getAttribute('rel')).toContain('noreferrer');
+      await screen.findByText('No tasks yet');
+      expect(within(footer).getByRole('link', { name: 'Need help?' })).toBeInTheDocument();
+    });
+
+    it('is reachable with the keyboard after Back to top', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      screen.getByRole('button', { name: 'Back to top' }).focus();
+      await userEvent.tab();
+      expect(screen.getByRole('link', { name: 'Need help?' })).toHaveFocus();
+    });
   });
 
   describe('theme', () => {
