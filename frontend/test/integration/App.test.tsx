@@ -132,7 +132,7 @@ describe('App', () => {
 
   it('adds, toggles, collapses and deletes sub-tasks', async () => {
     render(<App />);
-    await screen.findByText('No tasks');
+    await screen.findByText('No tasks yet');
     await addTask('Ship release');
 
     await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Ship release' }));
@@ -167,7 +167,7 @@ describe('App', () => {
     expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/1');
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Ship release' }));
-    expect(await screen.findByText('No tasks')).toBeInTheDocument();
+    expect(await screen.findByText('No tasks yet')).toBeInTheDocument();
     expect(screen.queryByText('Write notes')).not.toBeInTheDocument();
   });
 
