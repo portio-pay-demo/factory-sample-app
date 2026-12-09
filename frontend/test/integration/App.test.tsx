@@ -183,7 +183,7 @@ describe('App', () => {
   describe('search', () => {
     async function seed() {
       render(<App />);
-      await screen.findByText('No tasks');
+      await screen.findByText('No tasks yet');
       await addTask('Buy Milk');
       await addTask('Walk the dog');
       await addTask('Oat milk latte');
