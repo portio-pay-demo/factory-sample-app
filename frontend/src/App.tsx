@@ -4,6 +4,7 @@ import { ProgressBar } from './components/ProgressBar';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
+import { pageTitle } from './lib/user';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -26,6 +27,11 @@ export function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  const title = pageTitle();
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
@@ -61,7 +67,7 @@ export function App() {
   return (
     <main>
       <header className="app-header">
-        <h1>Tasks</h1>
+        <h1>{title}</h1>
         <button
           type="button"
           className="theme-toggle"
