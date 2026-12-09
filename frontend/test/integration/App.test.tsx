@@ -16,6 +16,8 @@ beforeAll(() => {
   backend.server.listen({ onUnhandledRequest: 'error' });
 });
 afterEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
   backend.server.resetHandlers();
   backend.reset();
 });
@@ -72,7 +74,7 @@ describe('App', () => {
     expect(await screen.findByText('No tasks match the "done" filter')).toBeInTheDocument();
     expect(screen.queryByText('No tasks')).not.toBeInTheDocument();
 
-    await userEvent.click(filters.getByRole('button', { name: 'all' }));
+    await userEvent.click(filters.getByRole('button', { name: 'All (1)' }));
     expect(screen.getByText('Write integration tests')).toBeInTheDocument();
   });
 
@@ -104,5 +106,45 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('title is required');
+  });
+
+  describe('theme', () => {
+    it('toggles dark mode and remembers the choice across reloads', async () => {
+      const { unmount } = render(<App />);
+      const toggle = await screen.findByRole('button', { name: 'Dark mode' });
+      expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+
+      await userEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      expect(localStorage.getItem('theme')).toBe('dark');
+
+      unmount();
+      delete document.documentElement.dataset.theme;
+      render(<App />);
+      const reloaded = await screen.findByRole('button', { name: 'Dark mode' });
+      expect(reloaded).toHaveAttribute('aria-pressed', 'true');
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+
+      await userEvent.click(reloaded);
+      expect(reloaded).toHaveAttribute('aria-pressed', 'false');
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+      expect(localStorage.getItem('theme')).toBe('light');
+    });
+
+    it('follows prefers-color-scheme when nothing is saved', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(prefers-color-scheme: dark)',
+      }));
+      try {
+        render(<App />);
+        const toggle = await screen.findByRole('button', { name: 'Dark mode' });
+        expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });
