@@ -461,6 +461,23 @@ describe('App', () => {
       expect(localStorage.getItem('theme')).toBe('light');
     });
 
+    it('shows a sun in light mode and a moon in dark mode, and toggles by keyboard', async () => {
+      render(<App />);
+      const toggle = await screen.findByRole('button', { name: /light mode/i });
+      expect(toggle.querySelector('svg[data-icon="sun"]')).toHaveAttribute('aria-hidden', 'true');
+      expect(toggle.querySelector('svg[data-icon="moon"]')).toBeNull();
+
+      toggle.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(toggle).toHaveAccessibleName(/dark mode/i);
+      expect(toggle.querySelector('svg[data-icon="moon"]')).toHaveAttribute('aria-hidden', 'true');
+      expect(toggle.querySelector('svg[data-icon="sun"]')).toBeNull();
+
+      await userEvent.keyboard(' ');
+      expect(toggle).toHaveAccessibleName(/light mode/i);
+      expect(toggle.querySelector('svg[data-icon="sun"]')).not.toBeNull();
+    });
+
     it('follows prefers-color-scheme when nothing is saved', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query === '(prefers-color-scheme: dark)',
