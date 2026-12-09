@@ -411,6 +411,22 @@ describe('App', () => {
     });
   });
 
+  describe('copyright line', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('shows the current year in the footer while loading and once loaded', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2031-06-15T12:00:00Z'));
+      render(<App />);
+      const footer = screen.getByRole('contentinfo');
+      expect(within(footer).getByText('© 2031 Portio Pay')).toBeInTheDocument();
+      await screen.findByText('No tasks yet');
+      expect(within(footer).getByText('© 2031 Portio Pay')).toBeInTheDocument();
+    });
+  });
+
   describe('need help link', () => {
     it('is in the footer while loading and once loaded', async () => {
       render(<App />);

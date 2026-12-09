@@ -305,6 +305,8 @@ button[type='submit']:disabled {
 
 .app-footer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 12px;
   margin-top: 24px;
@@ -320,6 +322,11 @@ button[type='submit']:disabled {
   cursor: pointer;
   font-size: 14px;
   text-decoration: underline;
+}
+
+.footer-copyright {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .link-button:hover {

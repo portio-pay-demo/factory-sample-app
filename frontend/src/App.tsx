@@ -160,6 +160,7 @@ export function App() {
         >
           Need help?
         </a>
+        <span className="footer-copyright">© {new Date().getFullYear()} Portio Pay</span>
       </footer>
     </main>
   );
