@@ -368,6 +368,28 @@ describe('App', () => {
     });
   });
 
+  describe('need help link', () => {
+    it('is in the footer while loading and once loaded', async () => {
+      render(<App />);
+      const footer = screen.getByRole('contentinfo');
+      const link = within(footer).getByRole('link', { name: 'Need help?' });
+      expect(link).toHaveAttribute('href', 'https://docs.port.io');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.getAttribute('rel')).toContain('noreferrer');
+      await screen.findByText('No tasks yet');
+      expect(within(footer).getByRole('link', { name: 'Need help?' })).toBeInTheDocument();
+    });
+
+    it('is reachable with the keyboard after Back to top', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      screen.getByRole('button', { name: 'Back to top' }).focus();
+      await userEvent.tab();
+      expect(screen.getByRole('link', { name: 'Need help?' })).toHaveFocus();
+    });
+  });
+
   describe('theme', () => {
     it('toggles dark mode and remembers the choice across reloads', async () => {
       const { unmount } = render(<App />);
