@@ -33,6 +33,27 @@ async function addTask(title: string) {
 }
 
 describe('App', () => {
+  it('shows a personalized heading and document title', async () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
+    expect(document.title).toBe("Alex's Tasks");
+    await screen.findByText('No tasks');
+  });
+
+  it('falls back to "Tasks" when the user has no name', async () => {
+    const user = await import('../../src/lib/user');
+    const original = user.currentUser.name;
+    user.currentUser.name = '';
+    try {
+      render(<App />);
+      expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument();
+      expect(document.title).toBe('Tasks');
+      await screen.findByText('No tasks');
+    } finally {
+      user.currentUser.name = original;
+    }
+  });
+
   it('loads and shows an empty list', async () => {
     render(<App />);
     expect(await screen.findByText('No tasks')).toBeInTheDocument();
