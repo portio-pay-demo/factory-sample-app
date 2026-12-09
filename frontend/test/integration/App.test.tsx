@@ -230,11 +230,13 @@ describe('App', () => {
   describe('theme', () => {
     it('toggles dark mode and remembers the choice across reloads', async () => {
       const { unmount } = render(<App />);
-      const toggle = await screen.findByRole('button', { name: 'Dark mode' });
+      const toggle = await screen.findByRole('button', { name: /light mode/i });
       expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      expect(toggle).toHaveTextContent('Light mode');
       expect(document.documentElement).toHaveAttribute('data-theme', 'light');
 
       await userEvent.click(toggle);
+      expect(toggle).toHaveAccessibleName(/dark mode/i);
       expect(toggle).toHaveAttribute('aria-pressed', 'true');
       expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
       expect(localStorage.getItem('theme')).toBe('dark');
@@ -242,11 +244,12 @@ describe('App', () => {
       unmount();
       delete document.documentElement.dataset.theme;
       render(<App />);
-      const reloaded = await screen.findByRole('button', { name: 'Dark mode' });
+      const reloaded = await screen.findByRole('button', { name: /dark mode/i });
       expect(reloaded).toHaveAttribute('aria-pressed', 'true');
       expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 
       await userEvent.click(reloaded);
+      expect(reloaded).toHaveAccessibleName(/light mode/i);
       expect(reloaded).toHaveAttribute('aria-pressed', 'false');
       expect(document.documentElement).toHaveAttribute('data-theme', 'light');
       expect(localStorage.getItem('theme')).toBe('light');
@@ -258,7 +261,7 @@ describe('App', () => {
       }));
       try {
         render(<App />);
-        const toggle = await screen.findByRole('button', { name: 'Dark mode' });
+        const toggle = await screen.findByRole('button', { name: /dark mode/i });
         expect(toggle).toHaveAttribute('aria-pressed', 'true');
         expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
       } finally {
