@@ -10,7 +10,19 @@ describe('validateNewTask', () => {
   it('accepts a valid task and trims the title', () => {
     expect(validateNewTask({ title: '  Ship it  ', priority: 'high' })).toEqual({
       ok: true,
-      value: { title: 'Ship it', priority: 'high' },
+      value: { title: 'Ship it', priority: 'high', parentId: null },
+    });
+  });
+
+  it('accepts an optional parentId', () => {
+    const result = validateNewTask({ title: 'Child', parentId: 3 });
+    expect(result.ok && result.value.parentId).toBe(3);
+  });
+
+  it.each([0, -1, 1.5, '2', true])('rejects parentId %p', (parentId) => {
+    expect(validateNewTask({ title: 'Child', parentId })).toEqual({
+      ok: false,
+      errors: ['parentId must be a positive integer'],
     });
   });
 

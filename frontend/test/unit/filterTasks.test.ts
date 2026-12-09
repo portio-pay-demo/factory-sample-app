@@ -20,6 +20,14 @@ describe('filterTasks', () => {
     expect(filterTasks(tasks, 'all', '  WRITE ').map((t) => t.id)).toEqual([1, 3]);
   });
 
+  it('treats a blank query as no query', () => {
+    expect(filterTasks(tasks, 'all', '   ').map((t) => t.id)).toEqual([1, 2, 3]);
+  });
+
+  it('returns nothing when no title matches', () => {
+    expect(filterTasks(tasks, 'all', 'zzz')).toEqual([]);
+  });
+
   it('combines filter and query', () => {
     expect(filterTasks(tasks, 'done', 'write').map((t) => t.id)).toEqual([3]);
   });

@@ -9,7 +9,7 @@ export function validateNewTask(body: unknown): ValidationResult<NewTask> {
   if (typeof body !== 'object' || body === null) {
     return { ok: false, errors: ['body must be an object'] };
   }
-  const { title, priority = 'medium' } = body as Record<string, unknown>;
+  const { title, priority = 'medium', parentId } = body as Record<string, unknown>;
   const errors: string[] = [];
 
   if (typeof title !== 'string' || title.trim().length === 0) {
@@ -20,9 +20,23 @@ export function validateNewTask(body: unknown): ValidationResult<NewTask> {
   if (!PRIORITIES.includes(priority as Priority)) {
     errors.push(`priority must be one of ${PRIORITIES.join(', ')}`);
   }
+  if (
+    parentId !== undefined &&
+    parentId !== null &&
+    !(typeof parentId === 'number' && Number.isInteger(parentId) && parentId > 0)
+  ) {
+    errors.push('parentId must be a positive integer');
+  }
 
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, value: { title: (title as string).trim(), priority: priority as Priority } };
+  return {
+    ok: true,
+    value: {
+      title: (title as string).trim(),
+      priority: priority as Priority,
+      parentId: (parentId as number | null | undefined) ?? null,
+    },
+  };
 }
 
 export function validateTitle(title: unknown): ValidationResult<string> {
