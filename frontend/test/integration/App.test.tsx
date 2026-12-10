@@ -478,6 +478,16 @@ describe('App', () => {
       expect(toggle.querySelector('svg[data-icon="sun"]')).not.toBeNull();
     });
 
+    it('restores a saved dark theme on mount with the matching icon and pressed state', async () => {
+      localStorage.setItem('theme', 'dark');
+      render(<App />);
+      const toggle = await screen.findByRole('button', { name: /dark mode/i });
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      expect(toggle.querySelector('svg[data-icon="moon"]')).toHaveAttribute('focusable', 'false');
+      expect(toggle.querySelector('svg[data-icon="sun"]')).toBeNull();
+    });
+
     it('follows prefers-color-scheme when nothing is saved', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query === '(prefers-color-scheme: dark)',
