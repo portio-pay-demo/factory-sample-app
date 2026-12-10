@@ -159,8 +159,19 @@ button[type='submit'] {
   cursor: pointer;
 }
 
-button[type='submit']:disabled {
-  cursor: default;
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+button:disabled,
+button[type='submit']:disabled,
+.save:disabled {
+  background: var(--card);
+  border-color: var(--control-border);
+  border-style: dashed;
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 [aria-label='summary'] {
@@ -301,11 +312,6 @@ button[type='submit']:disabled {
   border-color: var(--button-border);
   color: white;
   cursor: pointer;
-}
-
-.save:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 
 .cancel {

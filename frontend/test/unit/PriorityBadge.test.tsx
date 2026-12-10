@@ -43,6 +43,19 @@ describe('PriorityBadge', () => {
   );
 });
 
+describe('placeholder and disabled styles', () => {
+  it('placeholder text uses the muted colour at full opacity', () => {
+    expect(css).toMatch(/::placeholder\s*{[^}]*color:\s*var\(--muted\);[^}]*opacity:\s*1;/);
+  });
+
+  it('disabled buttons are restyled with legible muted text', () => {
+    expect(css).toMatch(
+      /button:disabled[^{]*{[^}]*border-style:\s*dashed;[^}]*color:\s*var\(--muted\);/,
+    );
+    expect(css).not.toMatch(/opacity:\s*0\.5/);
+  });
+});
+
 describe.each(['light', 'dark'] as const)('%s theme contrast', (name) => {
   const vars = themes[name];
 
