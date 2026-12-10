@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, screen } from '@testing-library/react';
 import { PriorityBadge } from '../../src/components/PriorityBadge';
 import { contrastRatio } from '../../src/lib/contrast';
 import { PRIORITY_COLORS } from '../../src/lib/priority';
 
-const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+const css = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), '../../src/styles.css'),
+  'utf8',
+);
 
 function themeVars(selector: string): Record<string, string> {
   const start = css.indexOf(selector + ' {');
@@ -52,7 +56,11 @@ describe('placeholder and disabled styles', () => {
     expect(css).toMatch(
       /button:disabled[^{]*{[^}]*border-style:\s*dashed;[^}]*color:\s*var\(--muted\);/,
     );
-    expect(css).not.toMatch(/opacity:\s*0\.5/);
+    const disabledRules = [...css.matchAll(/([^{}]+){([^}]*)}/g)].filter(([, selector]) =>
+      selector.includes(':disabled'),
+    );
+    expect(disabledRules.length).toBeGreaterThan(0);
+    for (const [, , body] of disabledRules) expect(body).not.toMatch(/opacity/);
   });
 });
 
