@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { App } from '../../src/App';
@@ -363,7 +363,15 @@ describe('App', () => {
     const originalMatchMedia = window.matchMedia;
     afterEach(() => {
       window.matchMedia = originalMatchMedia;
+      setScrollY(0);
     });
+
+    function setScrollY(y: number) {
+      act(() => {
+        Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+        window.dispatchEvent(new Event('scroll'));
+      });
+    }
 
     function stubScrollTo() {
       const scrollTo = vi.fn();
@@ -371,21 +379,30 @@ describe('App', () => {
       return scrollTo;
     }
 
-    it('shows a footer button while loading and once loaded', async () => {
+    it('is hidden at the top and not in the footer', async () => {
       render(<App />);
-      const footer = screen.getByRole('contentinfo');
-      expect(within(footer).getByRole('button', { name: 'Back to top' })).toHaveAttribute(
-        'type',
-        'button',
-      );
       await screen.findByText('No tasks yet');
-      expect(within(footer).getByRole('button', { name: 'Back to top' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument();
+      const footer = screen.getByRole('contentinfo');
+      expect(within(footer).queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument();
+    });
+
+    it('shows a floating button after scrolling down and hides it at the top again', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      setScrollY(301);
+      const button = screen.getByRole('button', { name: 'Back to top' });
+      expect(button).toHaveAttribute('type', 'button');
+      expect(screen.getByRole('contentinfo')).not.toContainElement(button);
+      setScrollY(0);
+      expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument();
     });
 
     it('smoothly scrolls to the top when clicked', async () => {
       const scrollTo = stubScrollTo();
       render(<App />);
       await screen.findByText('No tasks yet');
+      setScrollY(600);
       await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
     });
@@ -394,6 +411,7 @@ describe('App', () => {
       const scrollTo = stubScrollTo();
       render(<App />);
       await screen.findByText('No tasks yet');
+      setScrollY(600);
       screen.getByRole('button', { name: 'Back to top' }).focus();
       await userEvent.keyboard('{Enter}');
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
@@ -406,6 +424,7 @@ describe('App', () => {
       })) as unknown as typeof window.matchMedia;
       render(<App />);
       await screen.findByText('No tasks yet');
+      setScrollY(600);
       await userEvent.click(screen.getByRole('button', { name: 'Back to top' }));
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     });
@@ -424,12 +443,15 @@ describe('App', () => {
       expect(within(footer).getByRole('link', { name: 'Contact support' })).toBeInTheDocument();
     });
 
-    it('is reachable with the keyboard after Back to top', async () => {
+    it('is the only control in the footer and is reachable with the keyboard', async () => {
       render(<App />);
       await screen.findByText('No tasks yet');
-      screen.getByRole('button', { name: 'Back to top' }).focus();
-      await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'Contact support' })).toHaveFocus();
+      const footer = screen.getByRole('contentinfo');
+      expect(within(footer).getAllByRole('link')).toHaveLength(1);
+      expect(within(footer).queryByRole('button')).not.toBeInTheDocument();
+      const link = screen.getByRole('link', { name: 'Contact support' });
+      for (let i = 0; i < 50 && document.activeElement !== link; i++) await userEvent.tab();
+      expect(link).toHaveFocus();
     });
   });
 
