@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { BackToTopButton } from './components/BackToTopButton';
 import { ClearCompletedButton } from './components/ClearCompletedButton';
 import { EmptyState } from './components/EmptyState';
 import { ProgressBar } from './components/ProgressBar';
@@ -119,81 +120,81 @@ export function App() {
   const searchTerm = query.trim();
 
   return (
-    <main>
-      <header className="app-header">
-        <h1>{title}</h1>
-        <div className="header-actions">
-          <p className="greeting">{greeting()}</p>
-          <button
-            type="button"
-            className="theme-toggle"
-            aria-pressed={theme === 'dark'}
-            title={themeLabel}
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
-            <span className="visually-hidden">{themeLabel}</span>
-          </button>
-        </div>
-      </header>
-      {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
-      {error && <p role="alert">{error}</p>}
-      <TaskForm onSubmit={create} />
-      {!data ? (
-        <p>Loading…</p>
-      ) : (
-        <>
-          <p aria-label="summary">
-            {data.summary.open} open / {data.summary.done} done
-          </p>
-          <div className="filter-bar">
-            <div role="group" aria-label="filter">
-              {FILTERS.map(({ value, label, count }) => (
-                <button
-                  key={value}
-                  aria-pressed={filter === value}
-                  onClick={() => setFilter(value)}
-                >
-                  {label} ({count(data.summary)})
-                </button>
-              ))}
-            </div>
-            <ClearCompletedButton count={data.summary.done} onClear={clearCompleted} />
+    <>
+      <main>
+        <header className="app-header">
+          <h1>{title}</h1>
+          <div className="header-actions">
+            <p className="greeting">{greeting()}</p>
+            <button
+              type="button"
+              className="theme-toggle"
+              aria-pressed={theme === 'dark'}
+              title={themeLabel}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+              <span className="visually-hidden">{themeLabel}</span>
+            </button>
           </div>
-          {data.tasks.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <>
-              <SearchBox value={query} onChange={setQuery} />
-              <TaskList
-                tasks={visibleTasks}
-                onToggle={toggle}
-                onAddSubtask={addSubtask}
-                onEdit={rename}
-                onDelete={remove}
-                emptyMessage={
-                  searchTerm
-                    ? `No tasks match "${searchTerm}"`
-                    : `No tasks match the "${filter}" filter`
-                }
-              />
-            </>
-          )}
-        </>
-      )}
-      <footer className="app-footer">
-        <button type="button" className="link-button" onClick={backToTop}>
-          Back to top
-        </button>
-        <a
-          className="link-button"
-          href="https://docs.port.io"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Contact support
-        </a>
-      </footer>
-    </main>
+        </header>
+        {data && <ProgressBar done={data.summary.done} total={data.summary.total} />}
+        {error && <p role="alert">{error}</p>}
+        <TaskForm onSubmit={create} />
+        {!data ? (
+          <p>Loading…</p>
+        ) : (
+          <>
+            <p aria-label="summary">
+              {data.summary.open} open / {data.summary.done} done
+            </p>
+            <div className="filter-bar">
+              <div role="group" aria-label="filter">
+                {FILTERS.map(({ value, label, count }) => (
+                  <button
+                    key={value}
+                    aria-pressed={filter === value}
+                    onClick={() => setFilter(value)}
+                  >
+                    {label} ({count(data.summary)})
+                  </button>
+                ))}
+              </div>
+              <ClearCompletedButton count={data.summary.done} onClear={clearCompleted} />
+            </div>
+            {data.tasks.length === 0 ? (
+              <EmptyState />
+            ) : (
+              <>
+                <SearchBox value={query} onChange={setQuery} />
+                <TaskList
+                  tasks={visibleTasks}
+                  onToggle={toggle}
+                  onAddSubtask={addSubtask}
+                  onEdit={rename}
+                  onDelete={remove}
+                  emptyMessage={
+                    searchTerm
+                      ? `No tasks match "${searchTerm}"`
+                      : `No tasks match the "${filter}" filter`
+                  }
+                />
+              </>
+            )}
+          </>
+        )}
+        <footer className="app-footer">
+          <a
+            className="link-button"
+            href="https://docs.port.io"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Contact support
+          </a>
+        </footer>
+      </main>
+      <BackToTopButton onClick={backToTop} />
+    </>
   );
 }
