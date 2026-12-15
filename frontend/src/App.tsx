@@ -7,7 +7,9 @@ import { SearchBox } from './components/SearchBox';
 import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { applyTheme, getInitialTheme, saveTheme, type Theme } from './lib/theme';
-import { greeting, pageTitle } from './lib/user';
+import { ListNameEditor } from './components/ListNameEditor';
+import { loadListName, saveListName } from './lib/listName';
+import { greeting } from './lib/user';
 import { filterTasks, type Filter } from './lib/filterTasks';
 import type { Priority, Task, TaskListResponse } from './types';
 
@@ -62,10 +64,10 @@ export function App() {
     applyTheme(theme);
   }, [theme]);
 
-  const title = pageTitle();
+  const [listName, setListName] = useState<string>(loadListName);
   useEffect(() => {
-    document.title = title;
-  }, [title]);
+    document.title = listName;
+  }, [listName]);
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
@@ -121,7 +123,7 @@ export function App() {
   return (
     <main>
       <header className="app-header">
-        <h1>{title}</h1>
+        <ListNameEditor name={listName} onSave={(name) => setListName(saveListName(name))} />
         <div className="header-actions">
           <p className="greeting">{greeting()}</p>
           <button

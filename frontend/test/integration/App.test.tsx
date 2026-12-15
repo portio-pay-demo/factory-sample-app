@@ -63,6 +63,51 @@ describe('App', () => {
     }
   });
 
+  describe('editable list name', () => {
+    const editButton = () => screen.getByRole('button', { name: 'Edit list name' });
+
+    it('renames the list, updates the title and persists across reload', async () => {
+      const { unmount } = render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(editButton());
+      const input = screen.getByRole('textbox', { name: 'List name' });
+      await userEvent.clear(input);
+      await userEvent.type(input, '  Groceries  {Enter}');
+      expect(screen.getByRole('heading', { level: 1, name: 'Groceries' })).toBeInTheDocument();
+      expect(document.title).toBe('Groceries');
+      expect(localStorage.getItem('listName')).toBe('Groceries');
+
+      unmount();
+      render(<App />);
+      expect(screen.getByRole('heading', { level: 1, name: 'Groceries' })).toBeInTheDocument();
+      expect(document.title).toBe('Groceries');
+      await screen.findByText('No tasks yet');
+    });
+
+    it('discards changes on Escape', async () => {
+      render(<App />);
+      await userEvent.click(editButton());
+      await userEvent.type(screen.getByRole('textbox', { name: 'List name' }), 'xyz{Escape}');
+      expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
+      expect(document.title).toBe("Alex's Tasks");
+      expect(localStorage.getItem('listName')).toBeNull();
+      await screen.findByText('No tasks yet');
+    });
+
+    it('restores the default when saved empty', async () => {
+      localStorage.setItem('listName', 'Groceries');
+      render(<App />);
+      expect(screen.getByRole('heading', { level: 1, name: 'Groceries' })).toBeInTheDocument();
+      await userEvent.click(editButton());
+      await userEvent.clear(screen.getByRole('textbox', { name: 'List name' }));
+      await userEvent.tab();
+      expect(screen.getByRole('heading', { level: 1, name: "Alex's Tasks" })).toBeInTheDocument();
+      expect(document.title).toBe("Alex's Tasks");
+      expect(localStorage.getItem('listName')).toBeNull();
+      await screen.findByText('No tasks yet');
+    });
+  });
+
   it('loads and shows an empty list', async () => {
     render(<App />);
     expect(await screen.findByText('No tasks yet')).toBeInTheDocument();
