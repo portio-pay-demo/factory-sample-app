@@ -411,17 +411,17 @@ describe('App', () => {
     });
   });
 
-  describe('contact support link', () => {
+  describe('contact us link', () => {
     it('is in the footer while loading and once loaded', async () => {
       render(<App />);
       const footer = screen.getByRole('contentinfo');
-      const link = within(footer).getByRole('link', { name: 'Contact support' });
+      const link = within(footer).getByRole('link', { name: 'Contact us' });
       expect(link).toHaveAttribute('href', 'https://docs.port.io');
       expect(link).toHaveAttribute('target', '_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
       expect(link.getAttribute('rel')).toContain('noreferrer');
       await screen.findByText('No tasks yet');
-      expect(within(footer).getByRole('link', { name: 'Contact support' })).toBeInTheDocument();
+      expect(within(footer).getByRole('link', { name: 'Contact us' })).toBeInTheDocument();
     });
 
     it('is reachable with the keyboard after Back to top', async () => {
@@ -429,7 +429,7 @@ describe('App', () => {
       await screen.findByText('No tasks yet');
       screen.getByRole('button', { name: 'Back to top' }).focus();
       await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'Contact support' })).toHaveFocus();
+      expect(screen.getByRole('link', { name: 'Contact us' })).toHaveFocus();
     });
   });
 
