@@ -88,6 +88,11 @@ h1 {
   outline-offset: 2px;
 }
 
+.task-list :is(input, button):focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
