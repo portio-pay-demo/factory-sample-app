@@ -192,7 +192,7 @@ export function App() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Contact support
+          Contact us
         </a>
       </footer>
     </main>
