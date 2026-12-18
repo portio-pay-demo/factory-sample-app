@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tasks</title>
+    <!-- Applies the theme before React renders to avoid a light flash. Keep the logic in sync
+         with src/lib/theme.ts (getInitialTheme) and the dark background with --bg in
+         src/styles.css. -->
     <style>
       html[data-theme='dark'] {
         background: #0f172a;
