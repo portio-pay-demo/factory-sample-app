@@ -151,6 +151,7 @@ export function App() {
               {FILTERS.map(({ value, label, count }) => (
                 <button
                   key={value}
+                  type="button"
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                 >

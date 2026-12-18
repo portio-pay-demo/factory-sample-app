@@ -156,7 +156,11 @@ export function TaskList({
                     </span>
                   </label>
                   {subtasks.length > 0 && (
-                    <span className="subtask-count" aria-label={`${task.title} subtasks done`}>
+                    <span
+                      className="subtask-count"
+                      role="img"
+                      aria-label={`${task.title} subtasks done, ${doneCount}/${subtasks.length}`}
+                    >
                       {doneCount}/{subtasks.length}
                     </span>
                   )}
@@ -182,6 +186,7 @@ export function TaskList({
                     </button>
                   )}
                   <button
+                    type="button"
                     className="delete"
                     aria-label={`Delete ${task.title}`}
                     onClick={() => onDelete(task)}
@@ -200,6 +205,7 @@ export function TaskList({
                       <span className="title">{sub.title}</span>
                     </label>
                     <button
+                      type="button"
                       className="delete"
                       aria-label={`Delete ${sub.title}`}
                       onClick={() => onDelete(sub)}
