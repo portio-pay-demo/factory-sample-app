@@ -57,7 +57,16 @@ main {
 
 h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 400px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
 }
 
 .header-actions {
@@ -84,6 +93,11 @@ h1 {
 }
 
 :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.task-list :is(input, button):focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }

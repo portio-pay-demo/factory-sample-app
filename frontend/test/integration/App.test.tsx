@@ -199,11 +199,15 @@ describe('App', () => {
 
     // sub-tasks are not counted in the summary
     expect(screen.getByLabelText('summary')).toHaveTextContent('1 open / 0 done');
-    expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('0/2');
+    expect(screen.getByRole('img', { name: /^Ship release subtasks done/ })).toHaveTextContent(
+      '0/2',
+    );
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Write notes' }));
     await waitFor(() =>
-      expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/2'),
+      expect(screen.getByRole('img', { name: /^Ship release subtasks done/ })).toHaveTextContent(
+        '1/2',
+      ),
     );
     expect(screen.getByLabelText('summary')).toHaveTextContent('1 open / 0 done');
 
@@ -216,7 +220,9 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Tag build' }));
     await waitFor(() => expect(screen.queryByText('Tag build')).not.toBeInTheDocument());
-    expect(screen.getByLabelText('Ship release subtasks done')).toHaveTextContent('1/1');
+    expect(screen.getByRole('img', { name: /^Ship release subtasks done/ })).toHaveTextContent(
+      '1/1',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Ship release' }));
     expect(await screen.findByText('No tasks yet')).toBeInTheDocument();

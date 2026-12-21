@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TaskList } from '../../src/components/TaskList';
+import { contrastRatio } from '../../src/lib/contrast';
 import { makeTask, makeTaskWithSubtasks } from '../fixtures';
 
 describe('TaskList', () => {
@@ -136,7 +139,9 @@ describe('TaskList', () => {
       render(<TaskList tasks={[parent]} onToggle={vi.fn()} onDelete={vi.fn()} />);
       expect(screen.getByRole('checkbox', { name: 'Child A' })).toBeChecked();
       expect(screen.getByRole('checkbox', { name: 'Child B' })).not.toBeChecked();
-      expect(screen.getByLabelText('Parent subtasks done')).toHaveTextContent('1/2');
+      expect(screen.getByRole('img', { name: 'Parent subtasks done, 1/2' })).toHaveTextContent(
+        '1/2',
+      );
       expect(screen.getAllByText('Medium')).toHaveLength(1);
     });
 
@@ -251,6 +256,117 @@ describe('TaskList', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Collapse subtasks of Parent' }));
       await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Parent' }));
       expect(screen.getByRole('textbox', { name: 'New subtask of Parent' })).toBeVisible();
+    });
+  });
+
+  describe('accessibility', () => {
+    const parent = makeTaskWithSubtasks({
+      id: 1,
+      title: 'Buy milk',
+      subtasks: [
+        makeTask({ id: 2, title: 'Oat', parentId: 1, done: true }),
+        makeTask({ id: 3, title: 'Soy', parentId: 1 }),
+        makeTask({ id: 4, title: 'Cow', parentId: 1 }),
+      ],
+    });
+    const renderParent = () =>
+      render(
+        <TaskList
+          tasks={[parent]}
+          onToggle={vi.fn()}
+          onDelete={vi.fn()}
+          onEdit={vi.fn()}
+          onAddSubtask={vi.fn()}
+        />,
+      );
+
+    it('gives every button and checkbox an accessible name', () => {
+      renderParent();
+      for (const name of [
+        'Collapse subtasks of Buy milk',
+        'Add subtask to Buy milk',
+        'Edit Buy milk',
+        'Delete Buy milk',
+        'Delete Oat',
+      ]) {
+        expect(screen.getByRole('button', { name })).toBeInTheDocument();
+      }
+      for (const name of ['Buy milk', 'Oat', 'Soy', 'Cow']) {
+        expect(screen.getByRole('checkbox', { name })).toBeInTheDocument();
+      }
+      for (const control of [
+        ...screen.getAllByRole('button'),
+        ...screen.getAllByRole('checkbox'),
+      ]) {
+        expect(control).toHaveAccessibleName();
+      }
+    });
+
+    it('announces the subtask counter as an image with a label', () => {
+      renderParent();
+      const counter = screen.getByRole('img', { name: 'Buy milk subtasks done, 1/3' });
+      expect(counter).toHaveTextContent('1/3');
+    });
+
+    it('gives edit inputs an accessible name', async () => {
+      renderParent();
+      await userEvent.click(screen.getByRole('button', { name: 'Edit Buy milk' }));
+      expect(screen.getByRole('textbox', { name: 'Edit title of Buy milk' })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Add subtask to Buy milk' }));
+      expect(screen.getByRole('textbox', { name: 'New subtask of Buy milk' })).toBeInTheDocument();
+    });
+
+    it('makes the delete buttons non-submitting', () => {
+      renderParent();
+      for (const button of screen.getAllByRole('button', { name: /^Delete / })) {
+        expect(button).toHaveAttribute('type', 'button');
+      }
+    });
+
+    it('tabs through the row controls in order, with focus on each', async () => {
+      renderParent();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Collapse subtasks of Buy milk' })).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('checkbox', { name: 'Buy milk' })).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Add subtask to Buy milk' })).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Edit Buy milk' })).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'Delete Buy milk' })).toHaveFocus();
+    });
+
+    it('keeps visible text inside the aria-label', () => {
+      renderParent();
+      expect(screen.getByRole('button', { name: /^Edit / })).toHaveTextContent('Edit');
+      expect(screen.getByRole('button', { name: /^Add subtask to / })).toHaveTextContent(
+        'Add subtask',
+      );
+    });
+
+    describe('focus-visible style', () => {
+      const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
+      const themeVar = (block: string, name: string) =>
+        new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(block)![1];
+      const light = css.slice(css.indexOf(':root {'), css.indexOf(':root[data-theme'));
+      const dark = css.slice(css.indexOf(":root[data-theme='dark']"));
+
+      it('has an explicit 2px outline rule for task list controls using a theme variable', () => {
+        expect(css).toMatch(
+          /\.task-list :is\(input, button\):focus-visible\s*{[^}]*outline:\s*2px solid var\(--link\);[^}]*outline-offset:\s*2px;/,
+        );
+      });
+
+      it.each([
+        ['light', light],
+        ['dark', dark],
+      ])('outline colour is 3:1 on the card in the %s theme', (_name, block) => {
+        expect(
+          contrastRatio(themeVar(block, 'link'), themeVar(block, 'card')),
+        ).toBeGreaterThanOrEqual(3);
+      });
     });
   });
 });
