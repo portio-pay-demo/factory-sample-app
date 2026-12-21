@@ -6,6 +6,7 @@ import type { Task } from '../../src/types';
 export function createFakeBackend() {
   let tasks: Task[] = [];
   let nextId = 1;
+  let feedback: { message: string; email?: string }[] = [];
 
   const listResponse = () => {
     const top = tasks.filter((t) => t.parentId === null);
@@ -33,6 +34,11 @@ export function createFakeBackend() {
       tasks.push(task);
       return HttpResponse.json(task, { status: 201 });
     }),
+    http.post('*/api/feedback', async ({ request }) => {
+      const body = (await request.json()) as { message: string; email?: string };
+      feedback.push(body);
+      return HttpResponse.json({ id: feedback.length, ...body }, { status: 201 });
+    }),
     http.patch('*/api/tasks/:id', async ({ params, request }) => {
       const body = (await request.json()) as { done?: boolean; title?: string };
       const task = tasks.find((t) => t.id === Number(params.id));
@@ -50,7 +56,9 @@ export function createFakeBackend() {
 
   return {
     server,
+    feedback: () => feedback,
     reset() {
+      feedback = [];
       tasks = [];
       nextId = 1;
     },

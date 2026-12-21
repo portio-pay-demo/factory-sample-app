@@ -1,4 +1,4 @@
-import type { Priority, Task, TaskListResponse } from './types';
+import type { FeedbackInput, Priority, Task, TaskListResponse } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -32,5 +32,7 @@ export const api = {
     request<Task>(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ done }) }),
   updateTitle: (id: number, title: string) =>
     request<Task>(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
+  sendFeedback: (input: FeedbackInput) =>
+    request<unknown>('/api/feedback', { method: 'POST', body: JSON.stringify(input) }),
   deleteTask: (id: number) => request<void>(`/api/tasks/${id}`, { method: 'DELETE' }),
 };

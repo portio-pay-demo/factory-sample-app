@@ -439,6 +439,37 @@ describe('App', () => {
     });
   });
 
+  describe('feedback', () => {
+    it('opens from the footer, posts the feedback, thanks the user and returns focus', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      const link = screen.getByRole('button', { name: 'Send feedback' });
+      await userEvent.click(link);
+      expect(screen.getByLabelText('Message')).toHaveFocus();
+
+      await userEvent.type(screen.getByLabelText('Message'), 'Please add tags');
+      await userEvent.type(screen.getByLabelText(/Email/), 'me@example.com{Enter}');
+      expect(await screen.findByText('Thank you for your feedback!')).toBeInTheDocument();
+      expect(backend.feedback()).toEqual([{ message: 'Please add tags', email: 'me@example.com' }]);
+
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(link).toHaveFocus();
+    });
+
+    it('starts with empty fields when reopened after a submission', async () => {
+      render(<App />);
+      await screen.findByText('No tasks yet');
+      await userEvent.click(screen.getByRole('button', { name: 'Send feedback' }));
+      await userEvent.type(screen.getByLabelText('Message'), 'One');
+      await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+      await screen.findByText('Thank you for your feedback!');
+      await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Send feedback' }));
+      expect(screen.getByLabelText('Message')).toHaveValue('');
+    });
+  });
+
   describe('theme', () => {
     it('toggles dark mode and remembers the choice across reloads', async () => {
       const { unmount } = render(<App />);

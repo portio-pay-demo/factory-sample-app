@@ -9,6 +9,11 @@ export interface Task {
   createdAt: string;
 }
 
+export interface FeedbackInput {
+  message: string;
+  email?: string;
+}
+
 export interface TaskWithSubtasks extends Task {
   subtasks: Task[];
 }
