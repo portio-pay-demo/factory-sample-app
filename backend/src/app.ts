@@ -1,9 +1,14 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { InMemoryFeedbackStore } from './feedback/memoryStore.js';
+import { validateNewFeedback } from './feedback/validation.js';
 import { nestTasks, summarize } from './tasks/service.js';
 import type { TaskRepository } from './tasks/types.js';
 import { parseId, validateNewTask, validateTitle } from './tasks/validation.js';
 
-export function createApp(repo: TaskRepository) {
+export function createApp(
+  repo: TaskRepository,
+  feedbackStore: InMemoryFeedbackStore = new InMemoryFeedbackStore(),
+) {
   const app = express();
   app.use(express.json());
 
@@ -76,6 +81,15 @@ export function createApp(repo: TaskRepository) {
       return;
     }
     res.status(204).end();
+  });
+
+  app.post('/api/feedback', (req, res) => {
+    const result = validateNewFeedback(req.body);
+    if (!result.ok) {
+      res.status(400).json({ errors: result.errors });
+      return;
+    }
+    res.status(201).json(feedbackStore.add(result.value));
   });
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import { ClearCompletedButton } from './components/ClearCompletedButton';
 import { EmptyState } from './components/EmptyState';
+import { FeedbackDialog } from './components/FeedbackDialog';
 import { ProgressBar } from './components/ProgressBar';
 import { SearchBox } from './components/SearchBox';
 import { TaskForm } from './components/TaskForm';
@@ -57,6 +58,8 @@ export function App() {
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const feedbackButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     applyTheme(theme);
@@ -113,6 +116,11 @@ export function App() {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const closeFeedback = () => {
+    setFeedbackOpen(false);
+    feedbackButtonRef.current?.focus();
   };
 
   const visibleTasks = data ? filterTasks(data.tasks, filter, query) : [];
@@ -194,7 +202,21 @@ export function App() {
         >
           Contact support
         </a>
+        <button
+          ref={feedbackButtonRef}
+          type="button"
+          className="link-button"
+          onClick={() => setFeedbackOpen(true)}
+        >
+          Send feedback
+        </button>
       </footer>
+      {feedbackOpen && (
+        <FeedbackDialog
+          onClose={closeFeedback}
+          onSend={(input) => api.sendFeedback(input).then(() => {})}
+        />
+      )}
     </main>
   );
 }
